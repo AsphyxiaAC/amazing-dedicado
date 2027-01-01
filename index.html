@@ -970,8 +970,8 @@ const refresca=()=>fetch('datos.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.
 // Tiempo real: Firebase avisa solo de lo que cambia. Llega en trozos: j = jugadores, f = fotos, r = lo demas
 const FB='https://amazing-dedicado-default-rtdb.firebaseio.com/web.json';let ES_=null,caja_={},espera=0,ultTs=0;
 function pega(ruta,v){const k=ruta.split('/').filter(Boolean);if(!k.length){caja_=v||{};return}let o=caja_;k.slice(0,-1).forEach(x=>o=o[x]&&typeof o[x]==='object'?o[x]:o[x]={});if(v===null)delete o[k.at(-1)];else o[k.at(-1)]=v}
-function arma(){espera=0;const c=caja_,r=c.r||{},j=c.j||{};if(!r.orden||!r.ts)return;try{const d={ts:r.ts};for(const k in r)if(k!=='ts'&&k!=='orden')d[k]=JSON.parse(r[k]);
-d.jugadores=r.orden.split(',').filter(i=>j[i]).map(i=>{const x=JSON.parse(j[i]);if(c.f&&c.f[i])x.foto=c.f[i];return x});if(!d.jugadores.length||!d.campanas)return;
+function arma(){espera=0;const c=caja_,r=c.r||{},j=c.j||{};if(r.orden===undefined||!r.ts)return;try{const d={ts:r.ts};for(const k in r)if(k!=='ts'&&k!=='orden')d[k]=JSON.parse(r[k]);
+d.jugadores=r.orden.split(',').filter(i=>j[i]).map(i=>{const x=JSON.parse(j[i]);if(c.f&&c.f[i])x.foto=c.f[i];return x});if(!d.campanas)return;
 if(ultTs&&r.ts!==ultTs)oido=Date.now();ultTs=r.ts;if(!RT&&r.ts<(D.ts||0)){if(ESV){finEsv();D.vivo=GUA;nuevos(D)}return}RT=true;finEsv();nuevos(d);muestra()}catch(e){}}
 function conecta(){if(ES_||document.hidden||!window.EventSource)return;const pr=window.PRONTO;window.PRONTO=null;ES_=pr&&pr.e.readyState<2?pr.e:new EventSource(FB);let cola=pr&&ES_===pr.e?pr.q:null;
 const llega=e=>{try{const m=JSON.parse(e.data);if(!m)return;if(e.type==='put')pega(m.path,m.data);else for(const k in m.data)pega(m.path+'/'+k,m.data[k]);if(!espera)espera=setTimeout(arma,RT?120:0)}catch(x){}};
